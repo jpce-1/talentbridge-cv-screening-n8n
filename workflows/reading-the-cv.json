@@ -1,0 +1,362 @@
+{
+  "name": "Reading the CV",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "78cf6249-d915-4250-9db7-910d21457442",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "CV_upload_",
+        "options": {}
+      },
+      "id": "9ca7c9bd-cb3d-4c92-acda-582568820b1d",
+      "name": "Reading documents",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are helping a recruiter screen applications for a Customer Support Associate role at TalentBridge Recruitment.\n\nCheck the candidate ONLY against these 4 requirements:\n1. A completed secondary-school qualification or higher\n2. Customer-facing or administrative experience\n3. Clear written communication, shown in the written answer below\n4. Availability for the stated work arrangement\n\nRules:\n- Only use evidence that is actually written in the CV or the form. Never assume or invent anything.\n- If something is vague (for example \"customer service\" with no dates or duties), put it in needs_verification.\n- If the availability on the form and in the CV are different, put it in needs_verification.\n- If a requirement has no evidence at all, put it in evidence_missing.\n- Ignore age, gender, marital status, religion, ethnicity, appearance and any other personal details. They must not affect anything.\n- You do not make the hiring decision. A human recruiter does.\n\nAvailability selected on the form: {{ $('When Executed by Another Workflow').item.json['Select your availability '] }}\n\nWritten answer from the application form: {{ $('When Executed by Another Workflow').item.json['Written communication sample '] }}\n\nCV text:\n{{ $json.text }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "fd21d77b-9fef-478a-9551-976ce245f557",
+      "name": "Interprets the CV",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        368,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "id": "c2a06866-56e8-4b55-9a58-d4630995303a",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        464
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "ADD_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"evidence_found\": [\n    {\n      \"requirement\": \"Requirement 1: A completed secondary-school qualification or higher\",\n      \"proof\": \"Holds a B.Sc. in Mass Communication\"\n    },\n    {\n      \"requirement\": \"Requirement 5: Minimum 2 years of experience\",\n      \"proof\": \"Customer Support Representative (Jan 2023 - Mar 2025) equals 2 years and 2 months, meeting the 2-year minimum on its own (earlier role lists 2021 without months)\"\n    }\n  ],\n  \"evidence_missing\": [\n    {\n      \"requirement\": \"Requirement 4: Availability to work Mondays to Saturdays for the stated work arrangement\",\n      \"reason\": \"No mention of schedule availability in the CV\"\n    }\n  ],\n  \"needs_verification\": [\n    {\n      \"requirement\": \"Requirement 3: Clear written communication demonstrated in supplied application responses\",\n      \"reason\": \"CV text is well-structured, but no separate application responses were supplied in the input\"\n    }\n  ]\n}"
+      },
+      "id": "7610bd66-72aa-4ba5-a4fb-ce89ed0833b4",
+      "name": "Structure the output",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "YOUR_SCREENING_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Candidate Name": "={{ $('When Executed by Another Workflow').item.json['Full Name'] }}",
+            "Evidence_found": "={{ ($json.output.evidence_found || []).map(e => e.requirement + ' → ' + e.proof).join(' | ') }}",
+            "Evidence_missing": "={{ ($json.output.evidence_missing || []).map(e => e.requirement + ' → ' + e.reason).join(' | ') }}",
+            "Needs_verification": "={{ ($json.output.needs_verification || []).map(e => e.requirement + ' → ' + e.reason).join(' | ') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Candidate Name",
+              "displayName": "Candidate Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Evidence_found",
+              "displayName": "Evidence_found",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Evidence_missing",
+              "displayName": "Evidence_missing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Needs_verification",
+              "displayName": "Needs_verification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "71a98f86-e38f-4ada-bd0b-7fa299e5a9af",
+      "name": "Saving the Outcome",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "ADD_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "applicant_ref",
+              "value": "=TB-{{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "full_name",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "email",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Email Address '] }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "qualification",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Educational Qualification '] }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "experience",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Work Experience '] }}",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "skills",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Skills'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "form_availability",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Select your availability '] }}",
+              "type": "string"
+            },
+            {
+              "id": "a8",
+              "name": "evidence_found",
+              "value": "={{ ($json.output.evidence_found || []).map(e => e.requirement + ' → ' + e.proof).join(' | ') }}",
+              "type": "string"
+            },
+            {
+              "id": "a9",
+              "name": "evidence_missing",
+              "value": "={{ ($json.output.evidence_missing || []).map(e => e.requirement + ' → ' + e.reason).join(' | ') }}",
+              "type": "string"
+            },
+            {
+              "id": "a10",
+              "name": "needs_verification",
+              "value": "={{ ($json.output.needs_verification || []).map(e => e.requirement + ' → ' + e.reason).join(' | ') }}",
+              "type": "string"
+            },
+            {
+              "id": "a11",
+              "name": "status",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Select your availability '] ? 'Received' : 'Needs Information' }}",
+              "type": "string"
+            },
+            {
+              "id": "a12",
+              "name": "is_duplicate",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dad1063c-69a8-44fe-92a1-43d3ee671d29",
+      "name": "Map to candidate fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -48,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "skb1nexvz3e3rNuu",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/skb1nexvz3e3rNuu",
+          "cachedResultName": "Capstone Project - Group 92 — Capstone-Routing"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "5a9c244f-4101-4e2c-a415-3e7c24fae0a1",
+      "name": "Send to Routing",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -32,
+        864
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Reading documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reading documents": {
+      "main": [
+        [
+          {
+            "node": "Interprets the CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interprets the CV": {
+      "main": [
+        [
+          {
+            "node": "Saving the Outcome",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Map to candidate fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Interprets the CV",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structure the output": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Interprets the CV",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map to candidate fields": {
+      "main": [
+        [
+          {
+            "node": "Send to Routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

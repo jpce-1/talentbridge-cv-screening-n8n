@@ -1,0 +1,474 @@
+{
+  "name": "Checking for duplicates",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer support  associate application form",
+        "formDescription": "Please complete the form below and upload your CV to apply for the position. ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "placeholder": "Enter your full name ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address ",
+              "fieldType": "email",
+              "placeholder": "Enter your email ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number ",
+              "placeholder": "Enter your phone number ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Educational Qualification ",
+              "placeholder": "Enter your qualification ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Work Experience ",
+              "fieldType": "textarea",
+              "placeholder": "Describe your work experience "
+            },
+            {
+              "fieldLabel": "Skills",
+              "fieldType": "textarea",
+              "placeholder": "List your skills "
+            },
+            {
+              "fieldLabel": "Availability ",
+              "fieldType": "dropdown",
+              "fieldName": "Select your availability ",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Full Time"
+                  },
+                  {
+                    "option": "Part Time "
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Written communication sample ",
+              "fieldType": "textarea",
+              "placeholder": "Explain briefly why you want the customer support associate position ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "CV upload ",
+              "fieldType": "file",
+              "acceptFileTypes": "Pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d731daf7-2f92-4fc1-b85f-9b31ca547425",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        144
+      ],
+      "webhookId": "47db57b0-7ac3-4b1c-9108-174ef2b0482c",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "wellOBJ9Og1MIetN",
+          "mode": "list",
+          "cachedResultName": "Talentbridge_applications",
+          "cachedResultUrl": "/projects/BxVkDeFOaQwfyaRS/datatables/wellOBJ9Og1MIetN"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Email",
+              "keyValue": "={{ $json['Email Address '] }}"
+            }
+          ]
+        }
+      },
+      "id": "668684ed-3ce4-4907-88f1-d8c23e58224f",
+      "name": "Get row(s)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        144
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "adb4f623-5ec5-4acf-8b7a-003507d58c63",
+              "leftValue": "={{ Object.keys($json).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f6a751ed-404a-47df-826d-e331b3d8f642",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        336,
+        144
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "wellOBJ9Og1MIetN",
+          "mode": "list",
+          "cachedResultName": "Talentbridge_applications",
+          "cachedResultUrl": "/projects/BxVkDeFOaQwfyaRS/datatables/wellOBJ9Og1MIetN"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Application_id": "=TB-{{ $execution.id }}",
+            "Full_Name": "={{ $('On form submission').item.json['Full Name'] }}",
+            "Phone_number": "={{ $('On form submission').item.json['Phone Number '] }}",
+            "Email": "={{ $('On form submission').item.json['Email Address '] }}",
+            "Work_experience": "={{ $('On form submission').item.json['Work Experience '] }}",
+            "Availability": "={{ $('On form submission').item.json['Select your availability '] }}",
+            "Skills": "={{ $('On form submission').item.json.Skills }}",
+            "Application_status": "Pending ",
+            "Written_communication_example": "={{ $('On form submission').item.json['Written communication sample '] }}",
+            "CV_file_name": "={{ $('On form submission').item.json['CV upload '][0].filename }}",
+            "Educational_qualification": "={{ $('On form submission').item.json['Educational Qualification '] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Application_id",
+              "displayName": "Application_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Full_Name",
+              "displayName": "Full_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone_number",
+              "displayName": "Phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Educational_qualification",
+              "displayName": "Educational_qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Work_experience",
+              "displayName": "Work_experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Availability",
+              "displayName": "Availability",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Skills",
+              "displayName": "Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Written_communication_example",
+              "displayName": "Written_communication_example",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "CV_file_name",
+              "displayName": "CV_file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Application_status",
+              "displayName": "Application_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "296eee11-f905-4293-a388-d1b5c712a3cf",
+      "name": "Insert row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        384
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['Email Address '] }}",
+        "subject": "Application Received – TalentBridge",
+        "emailType": "text",
+        "message": "=Dear Applicant,  \n\nThank you for applying for the Customer Support Associate position at TalentBridge.  We have successfully received your application. Your application ID is {{ $json.Application_id }}.Your application status is currently Pending. \n\nOur recruitment team will review your application and contact you regarding the next stage of the recruitment process. \nThank you for your interest in TalentBridge.  \n\n\nBest regards, \nTalentBridge Recruitment Team. ",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        576
+      ],
+      "id": "bcb68acd-6cd8-41c1-9469-1fa2c82b27e4",
+      "name": "Send a message to new applicants",
+      "webhookId": "96a6be10-7c8e-4367-b530-dbcc3cf8218f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "ADD_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['Email Address '] }}",
+        "subject": "Duplicate Application – TalentBridge",
+        "emailType": "text",
+        "message": "=Dear Applicant, \n\nWe noticed that an application has already been submitted using this email address for the Customer Support Associate position at TalentBridge.\nTo avoid duplicate records, your latest submission has not been registered as a new application.  If you believe this is an error or need to update your existing application, please contact the recruitment team.  \nThank you for your understanding. \n\n\n\nBest regards,\nTalentBridge Recruitment Team",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        0
+      ],
+      "id": "e87a781f-049b-4a9a-9081-fbc2bfda4657",
+      "name": "Send message for duplicates",
+      "webhookId": "2469b670-d44a-49d2-a3c8-093643722395",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "ADD_YOUR_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "KWORPuA3VvsGWn5w",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/KWORPuA3VvsGWn5w",
+          "cachedResultName": "Capstone Project - Group 92 — Reading the CV"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        848,
+        320
+      ],
+      "id": "37ad548e-4f9e-410c-997c-08e6a831eaa5",
+      "name": "Send to CV reader"
+    },
+    {
+      "parameters": {
+        "jsCode": "const form = $('On form submission').first();\nreturn [{ json: form.json, binary: form.binary }];"
+      },
+      "name": "Get form + CV back",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        144
+      ],
+      "id": "b862c58d-0c8c-4c98-8c28-b9e868317a7c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send message for duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get form + CV back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Send a message to new applicants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get form + CV back": {
+      "main": [
+        [
+          {
+            "node": "Send to CV reader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
